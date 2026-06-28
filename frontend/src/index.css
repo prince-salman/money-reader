@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+:root {
+  --bg-color: #0f172a;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-color: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.5);
+  --error-color: #ef4444;
+  --success-color: #10b981;
+  --panel-bg: rgba(30, 41, 59, 0.85);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-container {
+  position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: column;
+}
+
+.center-content {
+  justify-content: center; align-items: center; text-align: center; padding: 2rem;
+}
+
+.center-content h2 { margin: 1rem 0 0.5rem; }
+.center-content p { color: var(--text-secondary); }
+
+/* Webcam Background */
+.webcam-wrapper {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+}
+.webcam { width: 100%; height: 100%; object-fit: cover; }
+
+/* UI Overlay */
+.ui-overlay {
+  position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; padding: 2rem;
+  background-color: transparent;
+}
+.predict-ui {
+  cursor: pointer;
+}
+.train-ui {
+  background-color: transparent;
+  pointer-events: none;
+}
+.train-ui > * {
+  pointer-events: auto;
+}
+
+/* Sensor Visuals */
+.sensor-frame {
+  position: absolute;
+  width: 280px; height: 280px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  pointer-events: none;
+  transition: left 0.1s ease-out, top 0.1s ease-out, width 0.1s ease-out, height 0.1s ease-out;
+}
+.sensor-frame::before, .sensor-frame::after {
+  content: ''; position: absolute; width: 40px; height: 40px; border-color: #34d399; border-style: solid;
+}
+.sensor-frame::before { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 16px; }
+.sensor-frame::after { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 16px; }
+.corner-tr {
+  position: absolute; top: -2px; right: -2px; width: 40px; height: 40px;
+  border-top: 4px solid #34d399; border-right: 4px solid #34d399; border-top-right-radius: 16px;
+}
+.corner-bl {
+  position: absolute; bottom: -2px; left: -2px; width: 40px; height: 40px;
+  border-bottom: 4px solid #34d399; border-left: 4px solid #34d399; border-bottom-left-radius: 16px;
+}
+.scan-line {
+  position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+  background-color: #34d399; box-shadow: 0 0 10px #34d399;
+  animation: scan 2.5s infinite ease-in-out;
+}
+
+/* Predict UI Components */
+.header { text-align: center; margin-bottom: auto; background-color: rgba(15, 23, 42, 0.85); padding: 1rem; border-radius: 12px; }
+.header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.05em; color: #ffffff; margin-bottom: 0.5rem; }
+.header p { color: var(--text-secondary); font-size: 1rem; }
+
+.status-area { margin-top: auto; display: flex; justify-content: center; align-items: center; }
+
+.result-card, .processing-card, .error-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  background-color: rgba(30, 41, 59, 0.95);
+  padding: 2rem 2rem; border-radius: 16px; border: 1px solid #334155;
+  width: 100%; max-width: 400px;
+}
+.result-card.has-result { background-color: #064e3b; border-color: #059669; }
+
+.result-text { font-size: 2.2rem; font-weight: 800; margin: 1.5rem 0 1rem; color: #ffffff; line-height: 1.2; }
+.idle-icon { color: #94a3b8; margin-bottom: 1.5rem; }
+.success-icon { color: #34d399; margin-bottom: 1.5rem; }
+.error-icon { color: var(--error-color); margin-bottom: 1.5rem; }
+.error-text { color: var(--error-color) !important; margin-top: 1rem; }
+.hint { color: var(--text-secondary); font-size: 0.9rem; }
+.spinner { color: var(--text-secondary); animation: spin 1s linear infinite; margin-bottom: 1.5rem; }
+
+.mode-toggle-btn {
+  position: absolute; top: 1rem; right: 1rem;
+  background-color: #334155; border: 1px solid #475569;
+  color: white; padding: 0.5rem 1rem; border-radius: 8px;
+  display: flex; align-items: center; gap: 0.5rem; font-weight: 600; cursor: pointer;
+}
+
+/* Train UI Components */
+.train-header {
+  display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;
+}
+.train-header h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.train-header p { color: var(--text-secondary); font-size: 0.85rem; max-width: 70%; }
+.close-btn {
+  background: rgba(239, 68, 68, 0.2); border: none; color: #fca5a5;
+  display: flex; flex-direction: column; align-items: center; cursor: pointer; padding: 0.5rem; border-radius: 12px;
+}
+
+.train-classes-container {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding-bottom: 2rem;
+  /* Hide scrollbar */
+  -ms-overflow-style: none; scrollbar-width: none;
+}
+.train-classes-container::-webkit-scrollbar { display: none; }
+
+.train-class-card {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--panel-bg); padding: 1rem 1.5rem; border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.class-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
+.count-badge {
+  background: var(--accent-color); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 800;
+}
+.train-btn {
+  background: var(--success-color); border: none; color: white;
+  padding: 0.75rem 1rem; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;
+  transition: transform 0.1s;
+}
+.train-btn:active { transform: scale(0.95); }
+
+/* Toasts */
+.toast-error {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  background-color: var(--error-color); color: white; padding: 1rem 1.5rem; border-radius: 12px;
+  font-weight: 600; text-align: center; width: calc(100% - 4rem); max-width: 400px;
+  box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.5); z-index: 100;
+}
+
+/* Animations */
+@keyframes scan { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; } }
